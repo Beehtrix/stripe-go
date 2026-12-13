@@ -681,7 +681,7 @@ type InvoiceItemProrationDetails struct {
 // Related guides: [Integrate with the Invoicing API](https://docs.stripe.com/invoicing/integration), [Subscription Invoices](https://docs.stripe.com/billing/invoices/subscription#adding-upcoming-invoice-items).
 type InvoiceItem struct {
 	APIResource
-	// Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`.
+	// Amount (in the `currency` specified) of the invoice item.
 	Amount int64 `json:"amount"`
 	// Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
 	Currency Currency `json:"currency"`

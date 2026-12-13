@@ -149,8 +149,6 @@ type V2MoneyManagementInboundTransfer struct {
 	NetworkDetails *V2MoneyManagementInboundTransferNetworkDetails `json:"network_details,omitempty"`
 	// String representing the object's type. Objects of the same type share the same value of the object field.
 	Object string `json:"object"`
-	// A hosted transaction receipt URL that is provided when money movement is considered regulated under Stripe's money transmission licenses.
-	ReceiptURL string `json:"receipt_url,omitempty"`
 	// The statement descriptor surfaced on the payer's bank statement. Echoes the submitted value.
 	StatementDescriptor string `json:"statement_descriptor,omitempty"`
 	// A nested object containing information about the destination of the InboundTransfer.

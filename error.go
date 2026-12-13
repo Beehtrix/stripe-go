@@ -771,7 +771,7 @@ func (e *FinancialAccountNotOpenError) canRetry() bool {
 }
 
 // FxQuoteExpiredError is the Go struct corresponding to the error type "fx_quote_expired".
-// Returned when the provided FX quote has already expired.
+// The provided FX quote has already expired.
 type FxQuoteExpiredError struct {
 	APIResource
 	Code        string    `json:"code"`

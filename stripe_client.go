@@ -547,6 +547,10 @@ type Client struct {
 	V2DataReports *v2DataReportService
 	// V2DataSchemas is the service used to invoke /v2/data/schemas APIs.
 	V2DataSchemas *v2DataSchemaService
+	// V2ExtendExtensions is the service used to invoke /v2/extend/extensions APIs.
+	V2ExtendExtensions *v2ExtendExtensionService
+	// V2ExtendExtensionsVersions is the service used to invoke /v2/extend/extensions/{extension_id}/versions APIs.
+	V2ExtendExtensionsVersions *v2ExtendExtensionsVersionService
 	// V2ExtendObjectDefinitions is the service used to invoke /v2/extend/object_definitions APIs.
 	V2ExtendObjectDefinitions *v2ExtendObjectDefinitionService
 	// V2ExtendObjectDefinitionsVersions is the service used to invoke /v2/extend/object_definitions/{object_definition_id}/versions APIs.
@@ -992,6 +996,8 @@ func initClient(client *Client, cfg clientConfig) {
 	client.V2DataReportRuns = &v2DataReportRunService{B: backends.API, Key: key}
 	client.V2DataReports = &v2DataReportService{B: backends.API, Key: key}
 	client.V2DataSchemas = &v2DataSchemaService{B: backends.API, Key: key}
+	client.V2ExtendExtensions = &v2ExtendExtensionService{B: backends.API, Key: key}
+	client.V2ExtendExtensionsVersions = &v2ExtendExtensionsVersionService{B: backends.API, Key: key}
 	client.V2ExtendObjectDefinitions = &v2ExtendObjectDefinitionService{B: backends.API, Key: key}
 	client.V2ExtendObjectDefinitionsVersions = &v2ExtendObjectDefinitionsVersionService{B: backends.API, Key: key}
 	client.V2ExtendWorkflowRuns = &v2ExtendWorkflowRunService{B: backends.API, Key: key}

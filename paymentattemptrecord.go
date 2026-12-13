@@ -15,6 +15,17 @@ const (
 	PaymentAttemptRecordCustomerPresenceOnSession  PaymentAttemptRecordCustomerPresence = "on_session"
 )
 
+// The type of failure that occurred
+type PaymentAttemptRecordFailureDetailsType string
+
+// List of values that PaymentAttemptRecordFailureDetailsType can take
+const (
+	PaymentAttemptRecordFailureDetailsTypeAuthenticationFailed         PaymentAttemptRecordFailureDetailsType = "authentication_failed"
+	PaymentAttemptRecordFailureDetailsTypeAuthorizationFailed          PaymentAttemptRecordFailureDetailsType = "authorization_failed"
+	PaymentAttemptRecordFailureDetailsTypeAuthorizationPartiallyFailed PaymentAttemptRecordFailureDetailsType = "authorization_partially_failed"
+	PaymentAttemptRecordFailureDetailsTypeCaptureFailed                PaymentAttemptRecordFailureDetailsType = "capture_failed"
+)
+
 // Type of entity that holds the account. This can be either `individual` or `company`.
 type PaymentAttemptRecordPaymentMethodDetailsACHDebitAccountHolderType string
 
@@ -1597,6 +1608,22 @@ type PaymentAttemptRecordDisputeDetails struct {
 	// Total amounts withdrawn across all disputes, keyed by currency, with each value containing the total for that currency. Reinstatements are not subtracted from these totals.
 	Withdrawn map[string]*PaymentAttemptRecordDisputeDetailsWithdrawn `json:"withdrawn"`
 }
+
+// Information about why this payment attempt failed.
+type PaymentAttemptRecordFailureDetails struct {
+	// For some errors that could be handled programmatically, a short string indicating the [error code](https://docs.stripe.com/error-codes) reported.
+	Code string `json:"code"`
+	// The normalized Stripe [decline code](https://docs.stripe.com/declines/codes) for the failure, if available. Adds detail to `code`, which is the main reason for the failure. Mostly present for card declines.
+	DeclineCode string `json:"decline_code,omitempty"`
+	// A human-readable message providing more details about the error. For card errors, these messages can be shown to your users.
+	Message string `json:"message"`
+	// The raw decline code reported by the processor.
+	ProcessorDeclineCode string `json:"processor_decline_code,omitempty"`
+	// The raw message reported by the processor.
+	ProcessorMessage string `json:"processor_message,omitempty"`
+	// The type of failure that occurred
+	Type PaymentAttemptRecordFailureDetailsType `json:"type,omitempty"`
+}
 type PaymentAttemptRecordPaymentMethodDetailsACHCreditTransfer struct {
 	// Account number to transfer funds to.
 	AccountNumber string `json:"account_number"`
@@ -1871,6 +1898,8 @@ type PaymentAttemptRecordPaymentMethodDetailsCard struct {
 	Issuer string `json:"issuer,omitempty"`
 	// The last four digits of the card.
 	Last4 string `json:"last4"`
+	// The merchant category code (MCC) for this payment attempt, as a four-digit string. For example, `5812`.
+	MCC string `json:"mcc,omitempty"`
 	// True if this payment was marked as MOTO and out of scope for SCA.
 	MOTO bool `json:"moto,omitempty"`
 	// Identifies which network this charge was processed on. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `interac`, `jcb`, `link`, `mastercard`, `unionpay`, `visa`, or `unknown`.
@@ -2661,6 +2690,26 @@ type PaymentAttemptRecordPaymentMethodDetailsUSBankAccount struct {
 	// The routing number for the bank account.
 	RoutingNumber string `json:"routing_number"`
 }
+
+// Internal card details
+type PaymentAttemptRecordPaymentMethodDetailsVippsCard struct {
+	// Brand of the card used in the transaction
+	Brand string `json:"brand"`
+	// Two-letter ISO code representing the country of the card
+	Country string `json:"country"`
+	// Two digit number representing the card's expiration month
+	ExpMonth int64 `json:"exp_month"`
+	// Two digit number representing the card's expiration year
+	ExpYear int64 `json:"exp_year"`
+	// The last 4 digits of the card
+	Last4 string `json:"last4"`
+}
+type PaymentAttemptRecordPaymentMethodDetailsVipps struct {
+	// Internal card details
+	Card *PaymentAttemptRecordPaymentMethodDetailsVippsCard `json:"card"`
+	// The order reference that will be displayed to customers in the Vipps application
+	Reference string `json:"reference"`
+}
 type PaymentAttemptRecordPaymentMethodDetailsWeChat struct{}
 type PaymentAttemptRecordPaymentMethodDetailsWeChatPay struct {
 	// Uniquely identifies this particular WeChat Pay account. You can use this attribute to check whether two WeChat accounts are the same.
@@ -2767,6 +2816,7 @@ type PaymentAttemptRecordPaymentMethodDetails struct {
 	Type          string                                                 `json:"type"`
 	Upi           *PaymentAttemptRecordPaymentMethodDetailsUpi           `json:"upi,omitempty"`
 	USBankAccount *PaymentAttemptRecordPaymentMethodDetailsUSBankAccount `json:"us_bank_account,omitempty"`
+	Vipps         *PaymentAttemptRecordPaymentMethodDetailsVipps         `json:"vipps,omitempty"`
 	WeChat        *PaymentAttemptRecordPaymentMethodDetailsWeChat        `json:"wechat,omitempty"`
 	WeChatPay     *PaymentAttemptRecordPaymentMethodDetailsWeChatPay     `json:"wechat_pay,omitempty"`
 	Zip           *PaymentAttemptRecordPaymentMethodDetailsZip           `json:"zip,omitempty"`
@@ -2866,6 +2916,8 @@ type PaymentAttemptRecord struct {
 	Description string `json:"description"`
 	// Summary information about disputes associated with this Payment Attempt Record.
 	DisputeDetails *PaymentAttemptRecordDisputeDetails `json:"dispute_details,omitempty"`
+	// Information about why this payment attempt failed.
+	FailureDetails *PaymentAttemptRecordFailureDetails `json:"failure_details,omitempty"`
 	// Unique identifier for the object.
 	ID string `json:"id"`
 	// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.

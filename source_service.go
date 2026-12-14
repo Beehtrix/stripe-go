@@ -57,12 +57,12 @@ func (c v1SourceService) Update(ctx context.Context, id string, params *SourceUp
 
 // Delete a specified source for a given customer.
 func (c v1SourceService) Detach(ctx context.Context, id string, params *SourceDetachParams) (*Source, error) {
+	if params == nil {
+		params = &SourceDetachParams{}
+	}
 	if params.Customer == nil {
 		return nil, fmt.Errorf(
 			"invalid source detach params: Customer needs to be set")
-	}
-	if params == nil {
-		params = &SourceDetachParams{}
 	}
 	params.Context = ctx
 	path := FormatURLPath(

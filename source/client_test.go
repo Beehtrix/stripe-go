@@ -78,3 +78,15 @@ func TestSourceSharing(t *testing.T) {
 	assert.Nil(t, err)
 	assert.NotNil(t, source)
 }
+
+// A nil params must return the parameter error, not panic (issue #2513).
+func TestSourceDetachNilParams(t *testing.T) {
+	client := Client{B: stripe.GetBackend(stripe.APIBackend), Key: "sk_test_123"}
+
+	var err error
+	assert.NotPanics(t, func() {
+		_, err = client.Detach("src_123", nil)
+	})
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "Customer needs to be set")
+}
